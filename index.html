@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="fi"><head><meta charset="utf-8">
+<title>Nousu</title>
+<meta name="claude:search" content="Nousu on salitreenien kirjaussovellus puhelimelle: sarjat, painot ja toistot, oma muokattava treenijako, lepoajastin, ennätykset, treenikalenteri ja liikekohtaiset kehityskäyrät. Käyttäjä valitsee tai rakentaa treenijaon, kirjaa treenin ja seuraa edistymistä. Musta ulkoasu pienin punaisin yksityiskohdin, etusivulla ladattu levytanko. Workout tracker, gym log, RepCountin tapainen.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#000000"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Nousu">
+<script>window.NOUSU_APP=true;navigator.serviceWorker?.register('sw.js');navigator.storage?.persist?.()</script>
+<style>
+@font-face{font-family:Archivo;src:url(archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+:root{color-scheme:dark;--bg:#000;--card:#121214;--soft:#222226;--line:#29292e;--ink:#f6f6f7;--dim:#a3a3ab;--red:#ff3b48;--fill:#dc1f2f;--del:#ff8d94}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Archivo,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+h1,h2,h3,.big{line-height:1.1;margin:0;font-weight:700;font-stretch:112%;letter-spacing:-.02em}
+h1{font-size:clamp(32px,8.5vw,44px)}h2{font-size:21px}h3{font-size:19px}p{margin:0}
+.big{font-size:32px;font-variant-numeric:tabular-nums}
+header{display:flex;align-items:center;gap:12px;padding:8px 16px;min-height:60px;border-bottom:1px solid var(--line);--claude-color:#f6f6f7}
+header[hidden]{display:none}.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-stretch:125%;font-size:23px;letter-spacing:.01em}.logo svg{height:1.05em;flex:none}h1.logo{font-size:clamp(46px,14vw,80px);gap:.22em}
+header>span{margin-left:auto;font-size:14px;color:var(--dim)}
+main{flex:1;overflow-y:auto;overflow-x:clip}
+.w{max-width:880px;margin:auto;padding:24px 16px 40px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+.w>section{background:var(--card);border-radius:18px;padding:20px 16px}
+.hero>div{max-width:880px;margin:auto;padding:24px 16px 8px;display:grid;gap:14px}.hero .pic{width:100%;max-height:230px}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;min-width:44px;border:0;border-radius:12px;background:var(--soft);padding:8px 14px;font-weight:600;cursor:pointer}
+button:disabled{opacity:.35;cursor:default}
+.go{background:var(--fill);color:#fff;min-height:52px;font-size:17px}
+.x{color:var(--del)}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+input,select,textarea{color:var(--ink);width:100%;min-height:44px;background:#000;border:1px solid #6b6b74;border-radius:12px;padding:8px 10px}
+textarea{resize:vertical}
+nav{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);background:var(--bg);padding-bottom:env(safe-area-inset-bottom,0)}
+nav button{background:none;border-radius:0;min-height:62px;padding:6px 4px;font-size:13px;color:var(--dim);display:grid;gap:3px;justify-items:center;align-content:center}nav svg{width:24px;height:24px}nav button[aria-current=page]{color:var(--ink)}nav button[aria-current=page] svg{color:var(--red)}
+.r{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sp{justify-content:space-between}.g{flex:1}.dim{color:var(--dim)}.s{font-size:14px}
+.list>*{border-top:1px solid var(--line);padding:12px 0}.list>*:first-child{border-top:0}
+.row{display:flex;width:100%;gap:12px;align-items:center;background:none;border-radius:0;text-align:left;justify-content:space-between;padding-inline:0}
+.row>:last-child:not(:first-child){flex:none}.stack{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.step{display:inline-flex;align-items:center;background:var(--soft);border-radius:12px;color:var(--ink)}.step b{min-width:26px;text-align:center;font-size:18px}
+.set{display:grid;grid-template-columns:44px 1fr 1fr 56px;gap:8px;align-items:center;padding:4px 0}
+.set input{text-align:center;font-size:20px;font-weight:600}.set input::placeholder{color:#7d7d86;font-weight:400;font-size:16px}.set.d input{background:var(--soft);border-color:transparent}
+.set .ck{background:none;box-shadow:inset 0 0 0 1.5px #6b6b74;padding:0}.set.d .ck{background:var(--fill);box-shadow:none;color:#fff}
+.set .ck svg{width:24px;display:block;margin:auto}.hd{font-size:14px;color:var(--dim);text-align:center}
+.cv{width:20px;fill:none;stroke:var(--dim);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}[aria-expanded=true]>.cv{transform:rotate(90deg)}
+.wk{display:flex;gap:6px}.wk i{flex:1;height:10px;border-radius:5px;background:var(--soft)}.wk i.on{background:var(--red)}
+.pg{height:4px;border-radius:2px;background:var(--soft);margin-top:12px}.pg i{display:block;height:100%;border-radius:2px;background:var(--red)}
+.nm{font-size:18px}.ok svg{width:22px;color:var(--red);display:block}.nr{text-align:center;color:var(--dim);font-weight:600}
+.w>.wi,.w>.dy{padding:10px 16px}.w>.wi.on{padding-bottom:16px;display:grid;gap:10px;grid-template-columns:minmax(0,1fr);scroll-margin-top:12px}.dy>.r{padding:8px 0}
+.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}.ed{background:#0a0a0b;border-radius:14px;padding:12px}.tip{background:var(--soft);border-radius:12px;padding:8px 8px 8px 12px;font-size:15px}.tip button{background:var(--ink);color:#000}
+svg.sp{width:64px;height:28px;fill:none;stroke:var(--dim);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;flex:none}.chg{width:84px;text-align:right;font-size:15px}.bare{background:none}
+details{background:var(--card);border-radius:18px;padding:6px 16px 12px}summary{font-weight:700;min-height:48px;display:flex;align-items:center;cursor:pointer;list-style:none;justify-content:space-between}summary::after{content:"+";font-size:24px;color:var(--dim)}details[open] summary::after{content:"−"}
+.item{display:grid;gap:8px;padding:16px 0;border-top:1px solid var(--line)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end}.opts label,.f{font-size:14px;color:var(--dim);display:grid;gap:3px}
+.reps{display:flex;align-items:center;gap:4px}.reps input{text-align:center;padding:8px 2px}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:20px 12px}.k3{grid-template-columns:repeat(3,1fr)}.k3 .dim{font-size:14px}
+.m{display:grid;grid-template-columns:96px 1fr 44px;gap:10px;align-items:center;padding:5px 0}.m i{display:block;height:12px;background:#c9c9d0;border-radius:0 4px 4px 0}.m b{text-align:right}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.cal span{padding:9px 0;border-radius:8px}.cal .on{background:var(--soft);font-weight:700;box-shadow:inset 0 -3px var(--red)}.cal .now{outline:1.5px solid var(--ink);outline-offset:-1px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#ch{width:100%;height:240px;display:block;touch-action:pan-y}
+#ch text{font-size:13px;fill:var(--dim)}
+#rest{display:none;align-items:center;gap:8px;background:var(--card);border-top:2px solid var(--red);padding:8px 16px}#rest.on{display:flex}#rest b{font-size:22px;flex:1;font-variant-numeric:tabular-nums}
+#toast{position:fixed;left:16px;right:16px;bottom:84px;margin:auto;max-width:460px;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:14px;display:none;align-items:center;gap:12px;z-index:9}#toast.on{display:flex}#toast span{flex:1}#toast button{background:none;color:inherit;text-decoration:underline}
+dialog{border:1px solid var(--line);border-radius:20px;background:var(--card);color:var(--ink);width:min(520px,calc(100vw - 24px));max-height:86%;padding:20px}dialog::backdrop{background:#000c}
+.warn{background:var(--card);padding:10px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;font-size:15px}
+@media(prefers-reduced-motion:reduce){.cv{transition:none}}
+</style></head><body>
+<header><b class="logo"><svg viewBox="0 0 30 26" aria-hidden="true"><rect y="15" width="7" height="11" rx="2" fill="#f6f6f7"/><rect x="11" y="8" width="7" height="18" rx="2" fill="#f6f6f7"/><rect x="22" width="7" height="26" rx="2" fill="#ff3b48"/></svg>NOUSU</b><span id="sync" role="status"></span></header>
+<div id="note"></div><main id="v"><div class="w"><p>Ladataan treenejäsi…</p></div></main>
+<div id="rest" role="timer"><b></b><button data-a="rest30">+30 s</button><button data-a="restx">Ohita</button></div>
+<nav id="nav"></nav><div id="toast" role="status"></div><dialog id="dlg"></dialog>
+<script>
+{
+const $=q=>document.querySelector(q),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const n=(x,d=2)=>(+x||0).toLocaleString('fi-FI',{maximumFractionDigits:d});
+const num=s=>{s=String(s).trim().replace(',','.');const v=parseFloat(s);return s===''||!isFinite(v)||v<0?null:Math.min(v,9999)};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7),copy=o=>JSON.parse(JSON.stringify(o));
+const DAY=864e5,mon=t=>{const d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return d};
+const wkBack=k=>{const d=mon(Date.now());d.setDate(d.getDate()-7*k);return +d};
+const dt=(t,o={day:'numeric',month:'numeric',year:'numeric'})=>new Date(+t||0).toLocaleDateString('fi-FI',o);
+const MUS=['Rinta','Selkä','Olkapäät','Hauis','Ojentajat','Etureidet','Takareidet','Pakarat','Pohkeet','Keskivartalo','Muu'];
+// id|nimi|lihasryhmä|b = levytanko, k = kehonpaino
+const LIB={};`penkki|Penkkipunnerrus|0|b
+vino|Vinopenkkipunnerrus käsipainoilla|0
+kppenkki|Penkkipunnerrus käsipainoilla|0
+ristitalja|Ristikkäistalja|0
+pecdeck|Pec deck|0
+dippi|Dippi|0|k
+punnerrus|Punnerrus|0|k
+mave|Maastaveto|1|b
+leuka|Leuanveto|1|k
+ylatalja|Ylätalja|1
+kulmasoutu|Kulmasoutu tangolla|1|b
+alatalja|Alatalja|1
+kpsoutu|Käsipainosoutu|1
+facepull|Face pull|2
+pysty|Pystypunnerrus|2|b
+kppysty|Pystypunnerrus käsipainoilla|2
+vipu|Vipunosto sivulle|2
+takaolka|Takaolkapäät laitteessa|2
+hauis|Hauiskääntö tangolla|3
+kphauis|Hauiskääntö käsipainoilla|3
+hammer|Hammerkääntö|3
+scott|Scott-kääntö|3
+pushdown|Ojentajapunnerrus taljassa|4
+ranskis|Ranskalainen punnerrus|4
+kapea|Kapea penkkipunnerrus|4|b
+kyykky|Takakyykky|5|b
+etukyykky|Etukyykky|5|b
+prassi|Jalkaprässi|5
+ojennus|Reiden ojennus|5
+askel|Askelkyykky|5
+bulgaria|Bulgarialainen askelkyykky|5
+rdl|Romanialainen maastaveto|6|b
+koukistus|Reiden koukistus|6
+lantio|Lantionnosto|7|b
+pohjes|Pohjenousu seisten|8
+pohjesist|Pohjenousu istuen|8
+jalannosto|Jalkojen nosto roikkuen|9|k
+vatsatalja|Vatsarutistus taljassa|9
+vatsapyora|Vatsapyörä|9|k`.split('\n').forEach(l=>{const[i,a,m,f]=l.split('|');LIB[i]={name:a,m:MUS[m],bar:f==='b',bw:f==='k'}});
+const TPL=[['Työntö, veto, jalat','3 eri treeniä','Työntö:penkki 4 6-8,vino 3 8-12,pysty 3 6-10,vipu 3 12-15,pushdown 3 10-12|Veto:mave 3 4-6,leuka 3 6-10,kulmasoutu 3 8-10,facepull 3 12-15,hauis 3 8-12|Jalat:kyykky 4 6-8,rdl 3 8-10,prassi 3 10-12,koukistus 3 10-12,pohjes 4 10-15'],
+['Ylä- ja alakroppa','4 eri treeniä','Yläkroppa A:penkki 4 5-8,kulmasoutu 4 6-10,kppysty 3 8-12,ylatalja 3 8-12,hauis 2 10-12,pushdown 2 10-12|Alakroppa A:kyykky 4 5-8,rdl 3 8-10,ojennus 3 10-15,pohjes 4 10-15|Yläkroppa B:pysty 4 5-8,leuka 4 6-10,vino 3 8-12,alatalja 3 8-12,vipu 3 12-15|Alakroppa B:mave 3 4-6,prassi 3 8-12,koukistus 3 10-12,pohjesist 3 12-15,vatsatalja 3 10-15'],
+['Koko keho','2 eri treeniä','Koko keho A:kyykky 3 5-8,penkki 3 6-8,kulmasoutu 3 8-10,vipu 2 12-15,vatsatalja 2 10-15|Koko keho B:mave 3 4-6,pysty 3 6-10,ylatalja 3 8-12,prassi 2 10-12,hauis 2 8-12'],
+['Lihasryhmittäin','5 eri treeniä','Rinta:penkki 4 6-8,vino 4 8-12,ristitalja 3 12-15|Selkä:mave 3 4-6,ylatalja 4 8-12,alatalja 3 8-12|Jalat:kyykky 4 6-8,prassi 3 10-12,koukistus 3 10-12,pohjes 4 10-15|Olkapäät:pysty 4 6-10,vipu 4 12-15,takaolka 3 12-15|Kädet:hauis 3 8-12,ranskis 3 8-12,hammer 3 10-12,pushdown 3 10-12'],
+['Oma jako','Rakenna itse alusta','Treeni 1:']];
+const FIT=['3','4','2–3','5',''],GOAL=[3,4,2,5,3];
+const mkProg=i=>({id:uid(),name:TPL[i][0],days:TPL[i][2].split('|').map(d=>{const[a,b]=d.split(':');return{id:uid(),name:a,items:b?b.split(',').map(x=>{const[e,s,r]=x.split(' '),[lo,hi]=r.split('-');return mkItem(e,+s,+lo,+hi)}):[]}})});
+const mkItem=(ex,sets=3,lo=8,hi=12)=>({id:uid(),ex,sets,lo,hi,rest:lo<7?180:lo<10?120:90});
+
+let P0={plan:null,active:null,sess:{}},S={...P0,tab:'t',ex:null,edit:null,open:null,wo:false,demo:false,met:'e',rng:90,day:null,cur:'auto',more:false,mus:false,mo:0,see:null};
+/* --- tallennus --- */
+let db=null,me=null,mode='load',pend={},busy=false,ft=0,dirty=false,gone=new Set(),saveErr='';
+const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}};
+const ref=k=>k[0]==='s'&&k[1]==='/'?db.doc(`data/users/${me}/lists/sessions/${k.slice(2)}`):db.doc(`data/users/${me}/${k}`);
+function put(k,v){
+  if(v)v.rev=Math.max(Date.now(),(+v.rev||0)+1);
+  if(S.demo)return;
+  if(mode==='local'){if(!ls.set('sali-local',{plan:S.plan,active:S.active,sess:S.sess}))toast('Tallennus ei onnistunut tässä selaimessa');return}
+  pend[k]=v?copy(v):null;ls.set('sali-p-'+me,pend);sync();clearTimeout(ft);ft=setTimeout(flush,k==='active'||k==='plan'?700:0);
+}
+async function flush(){
+  if(busy||!db)return;busy=true;let k;
+  try{while((k=Object.keys(pend)[0])){const v=pend[k];await(v?ref(k).set(v):ref(k).delete());if(pend[k]===v)delete pend[k];ls.set('sali-p-'+me,pend);saveErr=''}}
+  catch(e){saveErr=e?.code==='quota_exceeded'?'Tallennustila on täynnä':'Ei yhteyttä, yritetään uudelleen';clearTimeout(ft);ft=setTimeout(flush,12000)}
+  busy=false;sync();
+}
+const sync=()=>$('#sync').textContent=S.demo||mode!=='db'?'':saveErr||(Object.keys(pend).length?'Tallennetaan…':'');
+addEventListener('online',flush);
+const focused=()=>/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)||$('#dlg').open;
+const remote=()=>{if(S.demo)return;focused()?dirty=true:render()};
+addEventListener('focusout',()=>setTimeout(()=>{if(dirty&&!focused()){dirty=false;render()}},250));
+const store={plan:null,active:null,sess:{}};// oikea data talteen esimerkin ajaksi
+const T=()=>S.demo?store:S;
+function local(){mode='local';const d=ls.get('sali-local');if(d)Object.assign(T(),{plan:d.plan,active:d.active,sess:d.sess||{}});render()}
+async function boot(){
+  const slow=setTimeout(()=>{if(mode==='load'){mode='slow';render()}},10000);
+  let u=null;try{if(window.claude?.use){[db,u]=await Promise.all([claude.use('db'),claude.use('user')]);me=u&&await u.id()}}catch{}
+  if(!db||!me){clearTimeout(slow);return local()}
+  pend=ls.get('sali-p-'+me)||{};
+  let a=0,b=0;const ok=()=>{if(a&&b){if(mode!=='db'){mode='db';clearTimeout(slow);flush();sync()}remote()}};
+  const dead=()=>{clearTimeout(slow);if(mode!=='db')mode='slow';saveErr='Yhteys katkesi, avaa sivu uudelleen';sync();render()};
+  db.collection('data/users/'+me).onSnapshot(q=>{if(q.metadata.fromCache)return;
+    for(const k of['plan','active']){const d=q.docs.find(x=>x.id===k)?.data(),t=T();
+      if(k in pend){if(!a)t[k]=copy(pend[k])}else if(d&&(!t[k]||(+d.rev||0)>(+t[k].rev||0)))t[k]=copy(d)}
+    const first=!a;a=1;if(first||mode==='db')ok()},dead);
+  db.collection(`data/users/${me}/lists/sessions`).orderBy('start','desc').limit(1000).onSnapshot(q=>{if(q.metadata.fromCache)return;
+    const t=T(),o={};q.docs.forEach(x=>{if(!gone.has(x.id)){const d=x.data(),c=t.sess[x.id];o[x.id]=c&&(+c.rev||0)>=(+d.rev||0)?c:copy(d)}});
+    for(const i in t.sess)if(!o[i]&&!gone.has(i)&&Date.now()-t.sess[i].rev<6e4)o[i]=t.sess[i];
+    for(const k in pend)if(k.startsWith('s/')){const i=k.slice(2);pend[k]?o[i]=copy(pend[k]):delete o[i]}
+    t.sess=o;b=1;ok()},dead);
+}
+/* --- laskenta --- */
+const X=id=>S.plan?.ex?.[id]||LIB[id]||{name:'Poistettu liike',m:'Muu'};
+const all=()=>Object.entries(S.sess).map(([id,s])=>({...s,id})).sort((a,b)=>a.start-b.start);
+const e1=s=>s.r>12||!s.w?0:s.r===1?s.w:s.w*(1+s.r/30);
+const mx=(a,f)=>a.reduce((m,s)=>Math.max(m,f(s)),0);
+function hist(ex,skip){const o=[];for(const s of all()){if(s.id===skip)continue;const t=(s.items||[]).filter(i=>i.ex===ex).flatMap(i=>i.sets.filter(x=>!x.warm));if(t.length)o.push({id:s.id,t:s.start,sets:t,e:mx(t,e1),w:mx(t,x=>x.w),r:mx(t,x=>x.r),v:t.reduce((a,x)=>a+x.w*x.r,0)})}return o}
+const MET={e:['Voimataso','kg'],w:['Suurin paino','kg'],r:['Eniten toistoja','']};
+const prog=()=>S.plan?.programs.find(p=>p.id===S.plan.cur)||S.plan?.programs[0];
+const nextDay=()=>{const d=prog()?.days||[],a=all().reverse().find(s=>d.some(x=>x.id===s.dayId));return d.length?d[a?(d.findIndex(x=>x.id===a.dayId)+1)%d.length:0]:null};
+const per=(from,to=Infinity)=>all().filter(s=>s.start>=from&&s.start<to).length;
+function streak(){let k=0;for(let i=1;i<520&&per(wkBack(i),wkBack(i-1))>=S.plan.goal;i++)k++;return k+(per(wkBack(0))>=S.plan.goal?1:0)}
+const lii=k=>k===1?'1 liike':k+' liikettä';
+const sar=k=>k===1?'1 sarja':k+' sarjaa';
+const show=t=>t.map(s=>(s.w?n(s.w)+' × ':'')+n(s.r)).join(', ');
+const PL=[[25,'#dc1f2f',178,27],[20,'#5a5a63',178,24],[15,'#474750',178,20],[10,'#36363d',178,17],[5,'#c9c9d0',118,13],[2.5,'#85858f',96,11],[1.25,'#55555e',78,9]];
+const plates=w=>{let r=(w-20)/2,o=[];for(const p of PL)while(r>=p[0]-1e-9){o.push(p);r-=p[0]}return{o,left:r}};
+function bar(w){let s='',x=0;for(const[,c,h,b]of plates(w).o.slice(0,8)){for(const q of[158-x-b,442+x])s+=`<rect x="${q}" y="${100-h/2}" width="${b}" height="${h}" rx="5" fill="${c}" stroke="#000" stroke-width="2"/><rect x="${q+4}" y="${106-h/2}" width="3" height="${h-12}" rx="1.5" fill="#fff" opacity=".35"/>`;x+=b+1}
+return`<svg class="pic" viewBox="0 0 600 200" role="img" aria-label="Levytanko, ${n(w)} kg"><rect x="150" y="95" width="300" height="10" fill="#8b877c"/><rect x="150" y="95" width="300" height="3" fill="#dedbd2"/><path d="M6 92H158V108H6zM442 92H594V108H442z" fill="#6e6a60"/><path d="M6 92H158v4H6zM442 92H594v4H442z" fill="#cfcbc0"/>${s}<path d="M158 84h9v32h-9zM433 84h9v32h-9z" fill="#e9e9ee"/></svg>`}
+/* --- näkymät --- */
+const btn=(a,t,d='',c='')=>`<button data-a="${a}" class="${c}" ${d}>${t}</button>`;
+const CV='<svg class="cv" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+const CK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"><path d="M5 12.5l5 5L19 7"/></svg>';
+const step=(a,v,d,l)=>`<span class="step" role="group" aria-label="${l}">${btn(a,'−',`${d} data-d="-1" aria-label="${l}, vähennä"`)}<b>${n(v)}</b>${btn(a,'+',`${d} data-d="1" aria-label="${l}, lisää"`)}</span>`;
+function vStart(){return`<div class="hero"><div><h1 class="logo"><svg viewBox="0 0 30 26" aria-hidden="true"><rect y="15" width="7" height="11" rx="2" fill="#f6f6f7"/><rect x="11" y="8" width="7" height="18" rx="2" fill="#f6f6f7"/><rect x="22" width="7" height="26" rx="2" fill="#ff3b48"/></svg>NOUSU</h1>${bar(140)}<h2 style="font-size:28px">Valitse treenijako</h2><p class="dim">Voit muuttaa päiviä, liikkeitä ja sarjoja milloin tahansa.</p></div></div><div class="w"><section class="list">${tpls()}</section>${S.demo?'':btn('demo','Katso ensin esimerkkidatalla')+btn('bimp','Palauta varmuuskopio','','bare')}</div>`}
+const tpls=()=>[2,0,1,3,4].map(i=>btn('tpl',`<span><b>${TPL[i][0]}</b><br><span class="dim s">${FIT[i]?`Sopii, kun treenaat ${FIT[i]} kertaa viikossa`:TPL[i][1]}</span></span>${CV}`,`data-i="${i}"`,'row')).join('');
+function vHome(){
+  const d=nextDay(),a=S.active?.on?S.active:null,src=a||d,k=per(wkBack(0)),g=S.plan.goal;let cap='',w=20;
+  for(const it of src?.items||[]){const h=X(it.ex).bar&&hist(it.ex).at(-1);if(h){w=h.w;cap=`${esc(X(it.ex).name)}: viimeksi ${n(w)} kg`;break}}
+  const oth=(prog()?.days||[]).filter(x=>x!==d);
+  return`<div class="hero"><div><div><p class="dim">${a?'Treeni kesken':d?'Seuraava treeni':''}</p><h1>${a?esc(a.name):d?esc(d.name):'Ei treenipäiviä'}</h1></div>${bar(w)}${cap?`<p class="dim s" style="text-align:center">${cap}</p>`:''}
+  ${a?btn('resume','Jatka treeniä','','go'):d?btn('begin','Aloita treeni',`data-d="${esc(d.id)}"`,'go'):btn('tab','Lisää treenipäivä','data-t="o"','go')}</div></div>
+  <div class="w"><section class="stack"><div class="r sp"><h2>Tämä viikko</h2><span class="dim">${k} / ${n(g)} treeniä</span></div><div class="wk" aria-hidden="true">${[...Array(Math.max(g,Math.min(k,14)))].map((_,i)=>`<i class="${i<k?'on':''}"></i>`).join('')}</div></section>
+  ${a?'':`<section><h2>Tee jokin muu treeni</h2><div class="list">${oth.map(x=>{const l=all().reverse().find(s=>s.dayId===x.id);return btn('begin',`<span><b>${esc(x.name)}</b><br><span class="dim s">${l?'Viimeksi '+dt(l.start,{day:'numeric',month:'numeric'}):lii(x.items.length)}</span></span>${CV}`,`data-d="${esc(x.id)}"`,'row')}).join('')}${btn('begin',`<span><b>Tyhjä treeni</b><br><span class="dim s">Valitse liikkeet itse</span></span>${CV}`,'data-d=""','row')}</div></section>`}</div>`}
+const cur=()=>S.edit||S.active;
+const left=i=>i.sets.some(s=>!s.done);
+const curId=()=>S.cur==='auto'?(S.edit?S.edit.items[0]:S.active.items.find(left))?.id:S.cur;
+function vWork(){
+  const W=cur(),ed=!!S.edit,tot=W.items.reduce((a,i)=>a+i.sets.length,0),dn=W.items.reduce((a,i)=>a+i.sets.filter(s=>s.done).length,0),c0=curId(),fin=tot>0&&dn===tot;
+  return`<div class="w" style="gap:12px"><div class="r sp">${btn('back',ed?'Peru':'Takaisin')}${ed?btn('saveEdit','Tallenna','','go'):btn('finish','Lopeta')}</div>
+  <div><h1>${esc(W.name)}</h1>${ed?'':`<p class="dim">${dn} / ${tot} sarjaa tehty</p><div class="pg" aria-hidden="true"><i style="width:${tot?dn/tot*100:0}%"></i></div>`}</div>
+  ${ed?`<label class="f">Päivä<input type="date" id="wdate" data-c="wdate" value="${iso(W.start)}"></label>`:''}
+  ${W.items.map((it,i)=>{const x=X(it.ex),on=it.id===c0,D=it.sets.filter(s=>s.done).length;
+  const head=btn('cur',`<span><b class="nm">${esc(x.name)}</b>${on?'':`<br><span class="dim s">${ed?show(it.sets):D===it.sets.length?'Valmis: '+show(it.sets.filter(s=>!s.warm)):`${D?D+' / ':''}${sar(it.sets.length)}`}</span>`}</span>${!on&&!ed&&D===it.sets.length?`<span class="ok">${CK}</span>`:CV}`,`data-k="${esc(it.id)}" aria-expanded="${on}"`,'row');
+  if(!on)return`<section class="wi">${head}</section>`;
+  const l=hist(it.ex,W.id).filter(q=>q.t<W.start).at(-1),full=l&&l.w>0&&l.sets.length>=it.sets.filter(s=>!s.warm).length&&l.sets.every(s=>s.r>=it.hi&&s.w===l.w),up=l?l.w+2.5:0,nx=it.sets.find(s=>!s.done),pw=x.bar&&nx?nx.w:0,E=S.open===it.id;let c=0;
+  return`<section class="wi on" id="now">${head}
+  <p class="dim s">Tavoite ${n(it.lo)}–${n(it.hi)} toistoa${l?'<br>Viimeksi '+show(l.sets):''}</p>
+  ${full&&!ed&&nx&&nx.w<up?`<div class="r tip"><span class="g">Viimeksi kaikki toistot menivät. Kokeile ${n(up)} kg.</span>${btn('up','Käytä',`data-i="${i}" data-w="${up}"`)}</div>`:''}
+  <div><div class="set hd"><span>${E?'':'Sarja'}</span><span>Kilot</span><span>Toistot</span><span>${ed?'':'Tehty'}</span></div>
+  ${it.sets.map((s,j)=>{const at=`data-i="${i}" data-j="${j}"`,nr=s.warm?'L':++c;return`<div class="set ${s.done&&!ed?'d':''}">${E&&it.sets.length>1?btn('sx','×',`${at} aria-label="Poista sarja"`,'x'):`<span class="nr">${nr}</span>`}<input inputmode="decimal" autocomplete="off" id="w-${i}-${j}" data-c="sw" placeholder="kg" ${at} aria-label="Sarja ${nr}, kilot" value="${s.w==null?'':n(s.w).replace(/\s/g,'')}"><input inputmode="numeric" autocomplete="off" id="r-${i}-${j}" data-c="sr" ${at} aria-label="Sarja ${nr}, toistot" value="${s.r==null?'':+s.r}">${ed?'<span></span>':btn('ck',s.done?CK:'',`${at} aria-label="Sarja ${nr} tehty" aria-pressed="${!!s.done}"`,'ck')}</div>`}).join('')}</div>
+  ${pw>20?`<p class="dim s">Levyt per puoli: ${plates(pw).o.map(p=>n(p[0])).join(' + ')||'ei levyjä'}${plates(pw).left>.01?' (ei mene tasan)':''}</p>`:''}
+  <div class="r">${btn('wset','Lisää sarja',`data-i="${i}"`)}${btn('open',E?'Valmis':'Muokkaa',`data-k="${esc(it.id)}" aria-expanded="${E}"`)}</div>
+  ${E?`<div class="stack ed"><div class="r">${btn('wwarm','Lisää lämmittely',`data-i="${i}"`)}${btn('wswap','Vaihda liike',`data-i="${i}"`)}${btn('wdel','Poista liike',`data-i="${i}"`,'x')}</div><div class="r">${btn('wmv','Siirrä ylös',`data-i="${i}" data-d="-1" ${i?'':'disabled'}`)}${btn('wmv','Siirrä alas',`data-i="${i}" data-d="1" ${i<W.items.length-1?'':'disabled'}`)}</div></div>`:''}
+  ${E||it.note?`<label class="f">Muistiinpano<input id="n-${i}" data-c="wnote" data-i="${i}" value="${esc(it.note)}"></label>`:''}</section>`}).join('')}
+  ${fin&&!ed?btn('finish','Tallenna treeni','','go'):''}${btn('wadd','Lisää liike')}${ed?'':btn('drop','Hylkää treeni','','x bare')}</div>`}
+const RE=[30,45,60,90,120,150,180,240,300];
+const mins=s=>s<60?s+' s':n(s/60,1)+' min';
+function vProg(){const p=prog(),ps=S.plan.programs,E=S.open==='prog';
+  return`<div class="w"><div class="stack"><div><p class="dim">Treenijako</p><h1>${esc(p.name)||'Nimetön jako'}</h1></div><div class="r">${btn('newp','Vaihda jakoa')}${btn('open',E?'Valmis':'Muokkaa',`data-k="prog" aria-expanded="${E}"`)}</div>
+  ${E?`<label class="f">Jaon nimi<input id="pname" data-c="pname" value="${esc(p.name)}"></label>${ps.length>1?btn('delp','Poista jako','style="justify-self:start"','x'):''}`:''}</div>
+  ${p.days.map((d,i)=>{const on=S.day===d.id,De=S.open===d.id;return`<section class="dy">${btn('day',`<span><b class="nm">${esc(d.name)||'Nimetön päivä'}</b><br><span class="dim s">${lii(d.items.length)}, ${sar(d.items.reduce((q,t)=>q+t.sets,0))}</span></span>${CV}`,`data-k="${esc(d.id)}" aria-expanded="${on}"`,'row')}
+  ${!on?'':`${d.items.map((t,j)=>{const at=`data-i="${i}" data-j="${j}"`,o=S.open===t.id;return`<div class="item"><div class="it"><button data-a="open" data-k="${esc(t.id)}" aria-expanded="${o}" class="row"><span><b>${esc(X(t.ex).name)}</b><br><span class="dim s">${n(t.lo)}–${n(t.hi)} toistoa, <span style="white-space:nowrap">lepo ${mins(t.rest)}</span></span></span>${CV}</button><div>${step('sets',t.sets,at,'Sarjat')}<p class="dim s" style="text-align:center">sarjaa</p></div></div>
+  ${o?`<div class="stack ed"><div class="opts"><label>Toistot<span class="reps"><input inputmode="numeric" id="lo-${esc(t.id)}" data-c="lo" ${at} aria-label="Toistot vähintään" value="${+t.lo}">–<input inputmode="numeric" id="hi-${esc(t.id)}" data-c="hi" ${at} aria-label="Toistot enintään" value="${+t.hi}"></span></label><label>Lepo<select id="re-${esc(t.id)}" data-c="re" ${at}>${RE.map(s=>`<option value="${s}" ${s===t.rest?'selected':''}>${mins(s)}</option>`).join('')}</select></label></div>
+  <div class="r">${btn('iswap','Vaihda liike',at)}${btn('idel','Poista liike',at,'x')}</div><div class="r">${btn('imv','Siirrä ylös',`${at} data-d="-1" ${j?'':'disabled'}`)}${btn('imv','Siirrä alas',`${at} data-d="1" ${j<d.items.length-1?'':'disabled'}`)}</div>${p.days.length>1?`<label class="f">Siirrä toiseen päivään<select id="to-${esc(t.id)}" data-c="to" ${at}><option value="">Valitse päivä</option>${p.days.map((q,z)=>z===i?'':`<option value="${z}">${esc(q.name)}</option>`).join('')}</select></label>`:''}</div>`:''}</div>`}).join('')}
+  <div class="r">${btn('iadd','Lisää liike',`data-i="${i}"`)}${btn('open',De?'Valmis':'Muokkaa päivää',`data-k="${esc(d.id)}" aria-expanded="${De}"`)}</div>
+  ${De?`<div class="stack ed"><label class="f">Päivän nimi<input id="d-${esc(d.id)}" data-c="dname" data-i="${i}" value="${esc(d.name)}"></label><div class="r">${btn('dmv','Siirrä ylös',`data-i="${i}" data-d="-1" ${i?'':'disabled'}`)}${btn('dmv','Siirrä alas',`data-i="${i}" data-d="1" ${i<p.days.length-1?'':'disabled'}`)}${btn('ddel','Poista päivä',`data-i="${i}"`,'x')}</div></div>`:''}`}</section>`}).join('')}
+  ${btn('dadd','Lisää treenipäivä')}
+  <section class="r sp"><span><b>Viikkotavoite</b><br><span class="dim s">treeniä viikossa</span></span>${step('goal',S.plan.goal,'','Viikkotavoite')}</section></div>`}
+const keyOf=h=>h.some(q=>q.e)?'e':h.some(q=>q.w)?'w':'r';
+// paras viimeisistä kerroista miinus paras ensimmäisistä (enintään 3 + 3 kertaa), yksittäinen huono päivä ei ratkaise
+const trend=(p,k)=>{if(p.length<2)return null;const c=Math.min(3,Math.floor(p.length/2)),a=mx(p.slice(0,c),q=>q[k]),b=mx(p.slice(-c),q=>q[k]);return{d:b-a,s:b>a*1.01?1:b<a*.99?-1:0}};
+const sgn=(d,u)=>(d>0?'+':d<0?'−':'')+n(Math.abs(d),1)+' '+(u||'toistoa');
+const spark=(p,k)=>{if(p.length<2)return'';const a=Math.min(...p.map(q=>q[k])),b=Math.max(...p.map(q=>q[k])),t0=p[0].t,t1=p.at(-1).t;return`<svg class="sp" viewBox="0 0 64 28" aria-hidden="true"><path d="M${p.map(q=>`${2+(q.t-t0)/(t1-t0||1)*60} ${b===a?14:25-(q[k]-a)/(b-a)*22}`).join('L')}"/></svg>`};
+const topSet=h=>h.flatMap(q=>q.sets).reduce((a,x)=>x.w>a.w||(x.w===a.w&&x.r>a.r)?x:a);
+function vStats(){const A=all();if(!A.length)return`<div class="w"><h1>Kehitys</h1><p>Kun olet tehnyt saman liikkeen kahdesti, näet tästä, nousevatko tuloksesi.</p>${btn('tab','Siirry treeniin','data-t="t"','go')}${S.demo?'':btn('demo','Katso esimerkkidatalla')}</div>`;
+  const ids=[...new Set(A.flatMap(s=>s.items.map(i=>i.ex)))].map(id=>{const h=hist(id),f=keyOf(h),p=h.filter(q=>q.t>=Date.now()-90*DAY&&q[f]);return{id,h,f,p,t:trend(p,f)}}).filter(x=>x.h.length).sort((a,b)=>b.p.length-a.p.length||b.h.length-a.h.length);
+  const c=v=>ids.filter(x=>x.t?.s===v).length,vis=S.more?ids:ids.slice(0,6);
+  const wks=Math.min(4,Math.max(1,(Date.now()-A[0].start)/7/DAY)),ms={};A.filter(s=>s.start>Date.now()-28*DAY).forEach(s=>s.items.forEach(i=>{const m=X(i.ex).m;ms[m]=(ms[m]||0)+i.sets.filter(x=>!x.warm).length}));
+  const ml=MUS.filter(m=>ms[m]).map(m=>[m,ms[m]/wks]).sort((a,b)=>b[1]-a[1]),mt=Math.max(1,...ml.map(x=>x[1]));
+  return`<div class="w"><div><h1>Kehitys</h1><p class="dim">Viimeiset 3 kuukautta</p></div><section class="kpi k3">${[[c(1),'nousussa'],[c(0),'paikallaan'],[c(-1),'laskussa']].map(x=>`<div><p class="big">${x[0]}</p><p class="dim">${x[1]}</p></div>`).join('')}</section>
+  <section><h2>Liikkeet</h2><div class="list">${vis.map(x=>{const b=topSet(x.h);return btn('ex',`<span class="g"><b>${esc(X(x.id).name)}</b><br><span class="dim s">Paras ${show([b])}${b.w?'':' toistoa'}</span></span>${spark(x.p,x.f)}<b class="chg">${!x.t?'<span class="dim s">Ei vielä</span>':x.t.s?sgn(x.t.d,x.f==='r'?'':'kg'):'<span class="dim">Ennallaan</span>'}</b>`,`data-k="${esc(x.id)}"`,'row')}).join('')}</div>${ids.length>6?btn('more',S.more?'Näytä vähemmän':`Näytä kaikki ${ids.length} liikettä`):''}</section>
+  ${ml.length?`<details id="mus" ${S.mus?'open':''}><summary>Sarjat lihasryhmittäin</summary><p class="dim s">Keskimäärin viikossa, viimeiset 4 viikkoa</p>${ml.map(x=>`<div class="m"><span>${esc(x[0])}</span><i style="width:${x[1]/mt*100}%"></i><b>${n(x[1],1)}</b></div>`).join('')}</details>`:''}</div>`}
+const pts=()=>hist(S.ex).filter(q=>q[S.met]>0&&(!S.rng||q.t>=Date.now()-S.rng*DAY));
+function vEx(){const h=hist(S.ex);if(!h.length){S.ex=null;return vStats()}const f=keyOf(h),ks=f==='r'?['r']:f==='w'?['w']:['e','w'];if(!ks.includes(S.met))S.met=ks[0];const u=MET[S.met][1],p=pts(),t=trend(p,S.met),b=topSet(h),be=h.reduce((a,q)=>q.e>a.e?q:a);
+  return`<div class="w">${btn('ex','Takaisin','data-k="" style="justify-self:start"')}<h1>${esc(X(S.ex).name)}</h1>
+  <section class="stack"><div class="seg">${[[90,'3 kk'],[365,'1 vuosi'],[0,'Kaikki']].map(r=>btn('rng',r[1],`data-k="${r[0]}" aria-pressed="${S.rng===r[0]}"`)).join('')}</div>
+  <div><p class="big">${!t?'–':t.s?sgn(t.d,u):'Ennallaan'}</p><p id="read" class="dim s" role="status">&nbsp;</p></div>${p.length?'<svg id="ch" role="img" aria-label="Kehityskäyrä, luvut alla olevassa luettelossa"></svg>':'<p>Ei tuloksia tällä jaksolla.</p>'}
+  ${ks.length>1?`<div class="seg">${ks.map(k=>btn('met',MET[k][0],`data-k="${k}" aria-pressed="${S.met===k}"`)).join('')}</div>`:''}${S.met==='e'?'<p class="dim s">Voimataso on arvio painosta, jonka jaksaisit nostaa kerran. Se ottaa huomioon sekä kilot että toistot.</p>':''}</section>
+  <section class="kpi"><div><p class="big">${show([b])}</p><p class="dim">${b.w?'raskain sarja, kg':'eniten toistoja'}</p></div>${be.e?`<div><p class="big">${n(be.e,1)} kg</p><p class="dim">paras voimataso</p></div>`:''}</section>
+  <section><h2>Aiemmat kerrat</h2><div class="list">${[...h].reverse().slice(0,S.more?300:8).map(q=>`<div class="r sp"><span class="dim">${dt(q.t)}</span><span>${show(q.sets)}</span></div>`).join('')}</div>${h.length>8?btn('more',S.more?'Näytä vähemmän':`Näytä kaikki ${h.length} kertaa`):''}</section></div>`}
+let cp=[];
+function draw(){const s=$('#ch');if(!s)return;const p=pts(),W=s.clientWidth,H=240,k=S.met;if(!p.length||!W)return;let a=Math.min(...p.map(q=>q[k])),b=Math.max(...p.map(q=>q[k])),g=(b-a)*.15||b*.05||1;a=Math.max(0,a-g);b+=g;const st=10**Math.floor(Math.log10((b-a)/3)),sp=[1,2,5,10].map(m=>m*st).find(m=>(b-a)/m<=4.5),L=52,t0=p[0].t,t1=p.at(-1).t,x=t=>t1===t0?(L+W)/2:L+(t-t0)/(t1-t0)*(W-L-12),y=v=>H-30-(v-a)/(b-a)*(H-44);let o='';
+  for(let v=Math.ceil(a/sp)*sp;v<=b;v+=sp)o+=`<path d="M${L} ${y(v)}H${W}" stroke="var(--line)"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${n(v,1)}</text>`;
+  cp=p.map(q=>[x(q.t),y(q[k]),q]);const f=t=>dt(t,{day:'numeric',month:'numeric',year:'2-digit'});o+=`<text x="${t1===t0?x(t0):L}" y="${H-6}" ${t1===t0?'text-anchor="middle"':''}>${f(t0)}</text>${t1>t0?`<text x="${W-4}" y="${H-6}" text-anchor="end">${f(t1)}</text>`:''}<path d="M${cp.map(c=>c[0]+' '+c[1]).join('L')}" fill="none" stroke="var(--red)" stroke-width="2.5" stroke-linejoin="round"/><path id="hx" stroke="var(--dim)"/><circle id="hc" r="6" fill="var(--red)" stroke="var(--bg)" stroke-width="2"/>`;s.innerHTML=o;pick(cp.at(-1))}
+function pick(c){$('#hx').setAttribute('d',`M${c[0]} 8V210`);$('#hc').setAttribute('cx',c[0]);$('#hc').setAttribute('cy',c[1]);$('#read').textContent=`${dt(c[2].t)}: ${MET[S.met][0].toLowerCase()} ${n(c[2][S.met],1)} ${MET[S.met][1]}`}
+const cro=new ResizeObserver(draw);
+for(const e of['pointermove','pointerdown'])document.addEventListener(e,ev=>{const s=ev.target.closest?.('#ch');if(!s||!cp.length)return;const x=ev.clientX-s.getBoundingClientRect().left;pick(cp.reduce((a,c)=>Math.abs(c[0]-x)<Math.abs(a[0]-x)?c:a))});
+function vHist(){const b=new Date();b.setDate(1);b.setHours(0,0,0,0);b.setMonth(b.getMonth()+S.mo);const e=new Date(b.getFullYear(),b.getMonth()+1,1),L=all().filter(s=>s.start>=+b&&s.start<+e),on=new Set(L.map(s=>new Date(s.start).getDate())),nd=new Date(+e-DAY/2).getDate(),t=new Date();
+  const sk=streak();
+  return`<div class="w"><h1>Historia</h1><section class="kpi k3">${[[per(+new Date(t.getFullYear(),0,1)),'treeniä tänä vuonna'],[all().length,'treeniä yhteensä'],[sk,sk===1?'viikko tavoitteessa':'viikkoa putkeen tavoitteessa']].map(x=>`<div><p class="big">${x[0]}</p><p class="dim">${x[1]}</p></div>`).join('')}</section><section class="stack"><div class="r sp">${btn('mo','<svg viewBox="0 0 24 24" width="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto"><path d="M15 5l-7 7 7 7"/></svg>','data-d="-1" aria-label="Edellinen kuukausi"')}<h3>${b.toLocaleDateString('fi-FI',{month:'long',year:'numeric'})}</h3>${btn('mo','<svg viewBox="0 0 24 24" width="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto"><path d="M9 5l7 7-7 7"/></svg>',`data-d="1" aria-label="Seuraava kuukausi" ${S.mo>=0?'disabled':''}`)}</div><div class="cal">${['ma','ti','ke','to','pe','la','su'].map(d=>`<span class="dim s">${d}</span>`).join('')}${'<span></span>'.repeat((b.getDay()+6)%7)}${[...Array(nd)].map((_,i)=>`<span class="${on.has(i+1)?'on':''} ${!S.mo&&t.getDate()===i+1?'now':''}">${i+1}</span>`).join('')}</div></section>
+  <section class="stack"><h2>${L.length===1?'1 treeni':L.length+' treeniä'}</h2><div class="list">${L.reverse().map(s=>{const w=s.items.flatMap(i=>i.sets.filter(x=>!x.warm)),o=S.see===s.id;return`<div>${btn('see',`<span><b>${esc(s.name)}</b><br><span class="dim s">${dt(s.start,{weekday:'short',day:'numeric',month:'numeric'})}, ${Math.max(1,Math.round((s.end-s.start)/6e4))} min</span></span><span class="s" style="text-align:right">${sar(w.length)}</span>`,`data-k="${esc(s.id)}" aria-expanded="${o}"`,'row')}${o?`<div class="stack">${s.items.map(i=>`<div><b>${esc(X(i.ex).name)}</b><br><span>${i.sets.map(x=>(x.warm?'L ':'')+show([x])).join(', ')}</span>${i.note?`<br><span class="dim s">${esc(i.note)}</span>`:''}</div>`).join('')}<div class="r">${btn('edit','Muokkaa treeniä',`data-k="${esc(s.id)}"`)}${btn('sdel','Poista',`data-k="${esc(s.id)}"`,'x')}</div></div>`:''}</div>`}).join('')||'<p class="dim">Ei treenejä tässä kuussa.</p>'}</div></section>${S.demo?'':`<details><summary>Varmuuskopio</summary><p class="dim s">Siirrä treenit toiseen laitteeseen tai pidä kopio tallessa.</p><div class="r" style="margin-top:12px">${window.NOUSU_APP?btn('bfile','Tallenna tiedostoksi'):btn('bcopy','Kopioi treenit')}${btn('bimp','Palauta')}</div></details>`}</div>`}
+let last='';
+function render(){
+  const wo=S.edit||(S.wo&&S.active?.on),key=[S.tab,S.ex,!!wo,!!S.plan].join();
+  $('#note').innerHTML=S.demo?`<div class="warn"><span>Esimerkkidata, muutokset eivät tallennu</span>${btn('real','Sulje')}</div>`:mode==='local'&&!window.NOUSU_APP?'<div class="warn">Treenit tallentuvat vain tähän selaimeen.</div>':'';
+  const wait=!S.demo&&(mode==='load'||mode==='slow');
+  $('#nav').innerHTML=wait||!S.plan||wo?'':[['t','Treeni','M7 7v10M17 7v10M4 9.5v5M20 9.5v5M7 12h10'],['o','Ohjelma','M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1'],['k','Kehitys','M4 18l6-7 4 4 6-9M15 6h5v5'],['h','Historia','M5 6h14v14H5zM5 11h14M9 3v4M15 3v4']].map(t=>btn('tab',`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${t[2]}"/></svg>${t[1]}`,`data-t="${t[0]}" ${S.tab===t[0]?'aria-current="page"':''}`)).join('');
+  $('header').hidden=!wait&&!S.plan;cro.disconnect();cp=[];
+  $('#v').innerHTML=wait?`<div class="w"><p>${mode==='load'?'Ladataan treenejäsi…':'Treenejäsi ei saada vielä ladattua. Yhteyttä yritetään koko ajan uudelleen.'}</p>${mode==='slow'?btn('demo','Katso esimerkkidatalla'):''}</div>`:!S.plan?vStart():wo?vWork():S.tab==='o'?vProg():S.tab==='h'?vHist():S.tab==='k'?(S.ex?vEx():vStats()):vHome();
+  if(key!==last)$('#v').scrollTop=0;last=key;const c=$('#ch');if(c){draw();cro.observe(c)}sync();
+}
+let tt=0,undo=null;
+const hush=()=>$('#toast').classList.remove('on');
+function toast(t,u){undo=u||null;$('#toast').innerHTML=`<span>${esc(t)}</span>${u?btn('undo','Kumoa'):''}`;$('#toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('#toast').classList.remove('on'),u?8000:3500)}
+/* --- lepoajastin --- */
+let rEnd=0,ac=null;
+const beep=()=>{try{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.value=.15;o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.35)}catch{}try{navigator.vibrate?.(300)}catch{}};
+const tick=()=>{const l=Math.ceil((rEnd-Date.now())/1000);if(rEnd&&l<=0){if(l>-5)beep();rEnd=0;toast('Lepo ohi, seuraava sarja')}$('#rest').classList.toggle('on',rEnd>0);if(rEnd)$('#rest b').textContent=`Lepo ${Math.floor(l/60)}:${String(l%60).padStart(2,'0')}`};setInterval(tick,250);
+/* --- toiminnot --- */
+const iso=t=>{const d=new Date(t);return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const sP=()=>put('plan',S.plan),sW=()=>{if(!S.edit)put('active',S.active)};
+const planDo=(t,f)=>{const b=copy(S.plan);f();sP();render();if(t)toast(t,()=>{const r=S.plan.rev;S.plan=b;b.rev=r;sP()})};
+const workDo=(t,f)=>{const k=S.edit?'edit':'active',b=copy(S[k]);f();sW();render();if(t)toast(t,()=>{if(!S[k])return;const r=S[k].rev;S[k]=b;b.rev=r;sW()})};
+const swap=(a,i,d)=>{if(a[i+d])[a[i],a[i+d]]=[a[i+d],a[i]]};
+const wItem=t=>{const l=hist(t.ex).at(-1),x=X(t.ex);return{id:uid(),ex:t.ex,lo:t.lo,hi:t.hi,rest:t.rest,note:'',sets:[...Array(t.sets)].map((_,j)=>{const p=l?.sets[Math.min(j,l.sets.length-1)];return{w:p?p.w:x.bw?0:null,r:p?p.r:t.lo,done:false,warm:false}})}};
+let pk=null;
+function picker(cb){pk=cb;$('#dlg').innerHTML=`<div class="stack"><div class="r sp"><h2>Valitse liike</h2>${btn('close','Sulje')}</div><input id="pq" type="search" placeholder="Hae tai kirjoita uuden liikkeen nimi" aria-label="Hae liikettä" autocomplete="off"><div id="pl"></div></div>`;plist();$('#dlg').showModal()}
+function plist(){const q=$('#pq').value.trim(),E={...LIB,...S.plan.ex},f=Object.entries(E).filter(([,x])=>(x.name+' '+x.m).toLowerCase().includes(q.toLowerCase())).sort((a,b)=>a[1].name.localeCompare(b[1].name,'fi'));
+  $('#pl').innerHTML=(q&&!f.some(x=>x[1].name.toLowerCase()===q.toLowerCase())?`<div class="stack" style="padding-bottom:14px"><label class="f">Lihasryhmä uudelle liikkeelle<select id="pm">${MUS.map(m=>`<option>${m}</option>`).join('')}</select></label>${btn('newex','Luo liike: '+esc(q),'','go')}</div>`:'')+`<div class="list">${f.map(([i,x])=>btn('pick',`<b>${esc(x.name)}</b><span class="dim s">${esc(x.m)}</span>`,`data-k="${esc(i)}"`,'row')).join('')}</div>`}
+const chosen=k=>{$('#dlg').close();const f=pk;pk=null;f?.(k)};
+function finish(){const W=S.active,dn=W.items.flatMap(i=>i.sets.filter(s=>s.done)),mis=W.items.reduce((a,i)=>a+i.sets.length,0)-dn.length;if(!dn.length)return toast('Merkitse ensin vähintään yksi sarja tehdyksi');
+  const pr=W.items.filter(i=>{const h=hist(i.ex),f=h.some(q=>q.e)?e1:s=>s.w?0:s.r,k=h.some(q=>q.e)?'e':'r';return h.length&&mx(i.sets.filter(s=>s.done&&!s.warm),f)>mx(h,q=>q[k])+.01}),day=S.plan.programs.flatMap(p=>p.days).find(d=>d.id===W.dayId),diff=day&&W.items.some(i=>{const t=day.items.find(t=>t.ex===i.ex);return t&&t.sets!==i.sets.filter(s=>!s.warm).length});
+  $('#dlg').innerHTML=`<div class="stack"><h2>Tallennetaanko treeni?</h2><p>${sar(dn.length)}, ${n(dn.filter(s=>!s.warm).reduce((a,s)=>a+s.w*s.r,0),0)} kg yhteensä.${mis?` Tekemättömät sarjat (${mis}) jätetään pois.`:''}</p>${pr.length?`<p><b>Uusi ennätys:</b> ${[...new Set(pr.map(i=>esc(X(i.ex).name)))].join(', ')}</p>`:''}${diff?'<label class="r"><input type="checkbox" id="upd" style="width:24px;min-height:24px"><span class="g">Päivitä muuttuneet sarjamäärät myös ohjelmaan</span></label>':''}${btn('save','Tallenna treeni','','go')}${btn('close','Jatka treeniä')}</div>`;$('#dlg').showModal()}
+const pack=W=>({dayId:W.dayId||'',name:W.name||'Treeni',start:W.start,end:W.end,items:W.items.map(i=>({ex:i.ex,lo:i.lo,hi:i.hi,rest:i.rest,note:i.note||'',sets:i.sets.filter(s=>s.done).map(s=>({w:s.w||0,r:s.r||0,warm:!!s.warm}))})).filter(i=>i.sets.length)});
+const backup=()=>JSON.stringify({app:'nousu',v:1,plan:S.plan,sess:S.sess});
+const restore=t=>{let o;try{o=JSON.parse(t)}catch{}
+  if(o?.app!=='nousu'||!o.plan?.programs?.length||!o.plan.programs.every(p=>Array.isArray(p.days)&&p.days.every(d=>Array.isArray(d.items)))||!o.sess||typeof o.sess!=='object')return toast('Tämä ei ole Nousun varmuuskopio');
+  const N=x=>Math.max(0,+x||0);let k=0;o.plan.rev=S.plan?.rev;o.plan.goal=Math.min(14,Math.max(1,+o.plan.goal||3));S.plan=o.plan;sP();
+  for(const[i,x]of Object.entries(o.sess)){if(!/^[\w-]{1,60}$/.test(i)||!Array.isArray(x?.items)||!+x.start)continue;const c={dayId:String(x.dayId||''),name:String(x.name||'Treeni'),start:+x.start,end:+x.end||+x.start,rev:S.sess[i]?.rev,items:x.items.filter(q=>Array.isArray(q?.sets)).map(q=>({ex:String(q.ex),lo:N(q.lo)||8,hi:N(q.hi)||12,rest:N(q.rest)||90,note:String(q.note||''),sets:q.sets.map(z=>({w:N(z.w),r:N(z.r),warm:!!z.warm}))}))};S.sess[i]=c;gone.delete(i);put('s/'+i,c);k++}
+  $('#dlg').close();S.tab='h';render();toast(k===1?'1 treeni palautettu':k+' treeniä palautettu')};
+document.addEventListener('change',async e=>{if(e.target.id==='bf'&&e.target.files[0])restore(await e.target.files[0].text())});
+const A={
+  async bcopy(){try{await navigator.clipboard.writeText(backup());toast('Kopioitu. Liitä se toisen laitteen Palauta-kohtaan.')}catch{toast('Kopiointi ei onnistunut')}},
+  async bfile(){const f=new File([backup()],`nousu-${iso(Date.now())}.json`,{type:'application/json'});if(navigator.canShare?.({files:[f]}))try{return await navigator.share({files:[f]})}catch(e){if(e.name==='AbortError')return}const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)},
+  bimp(){$('#dlg').innerHTML=`<div class="stack"><div class="r sp"><h2>Palauta treenit</h2>${btn('close','Sulje')}</div><p class="dim">Ohjelma korvautuu kopion ohjelmalla. Treenit lisätään nykyisten joukkoon.</p><label class="f">Valitse tiedosto<input type="file" id="bf" accept=".json,application/json"></label><label class="f">Tai liitä kopioidut treenit tähän<textarea id="bt" rows="4"></textarea></label>${btn('bput','Palauta','','go')}</div>`;$('#dlg').showModal()},
+  bput(){restore($('#bt').value)},
+  tab(d){hush();S.tab=d.t;S.ex=null;S.open=null;S.more=false;render()},
+  day(d){S.day=S.day===d.k?null:d.k;S.open=null;render()},more(){S.more=!S.more;render()},cur(d){S.cur=curId()===d.k?'':d.k;S.open=null;render()},
+  useP(d){$('#dlg').close();if(S.plan.cur!==d.k)planDo('Jako vaihdettu',()=>{S.plan.cur=d.k});S.open=S.day=null;render()},
+  tpl(d){$('#dlg').close();const p=mkProg(+d.i);if(!S.plan){S.plan={goal:GOAL[+d.i],ex:{},programs:[p],cur:p.id};sP()}else planDo('Uusi jako käytössä',()=>{S.plan.programs.push(p);S.plan.cur=p.id});S.open=S.day=null;if(d.i==='4'){S.tab='o';S.day=p.days[0].id}render()},
+  demo(){Object.assign(store,{plan:S.plan,active:S.active,sess:S.sess});S.demo=true;S.edit=null;S.wo=false;Object.assign(S,demo());S.tab='t';render()},
+  real(){S.demo=false;Object.assign(S,store,{edit:null,wo:false,ex:null,tab:'t'});rEnd=0;render()},
+  begin(d){hush();if(S.active?.on){S.wo=true;return render()}const y=prog().days.find(x=>x.id===d.d);S.active={on:true,rev:S.active?.rev,dayId:y?.id||'',name:y?.name||'Vapaa treeni',start:Date.now(),items:(y?.items||[]).map(wItem)};S.wo=true;S.open=null;S.cur='auto';put('active',S.active);render()},
+  resume(){S.wo=true;S.cur='auto';render()},back(){S.open=null;S.edit?S.edit=null:S.wo=false;render()},
+  open(d){S.open=S.open===d.k?null:d.k;render()},
+  ck(d){const it=cur().items[d.i],s=it.sets[d.j];if(!s.done){if(s.w==null)return toast('Lisää paino. Kehonpainolla merkitse 0.');if(!s.r)return toast('Lisää toistot');
+      s.done=true;if(!S.edit){S.active.last=Date.now();try{ac??=new AudioContext;ac.resume()}catch{}if(!s.warm)rEnd=Date.now()+(it.rest||90)*1000;
+      const h=hist(it.ex),b=mx(h,q=>q.e);if(b&&!s.warm&&e1(s)>Math.max(b,mx(it.sets.filter(q=>q!==s&&q.done&&!q.warm),e1))+.01)toast(`Uusi ennätys: voimataso ${n(e1(s),1)} kg`)}
+      if(!left(it)&&!S.edit){S.cur='auto';S.open=null;sW();tick();render();const e=$('#now');return e?e.scrollIntoView({block:'start'}):$('#v').scrollTo(0,1e6)}}else s.done=false;S.cur=it.id;sW();tick();render()},
+  wwarm(d){workDo('',()=>{const a=cur().items[d.i].sets,f=a.find(s=>!s.warm)||a[0];a.splice(a.filter(s=>s.warm).length,0,{w:f.w?Math.round(f.w*.6/2.5)*2.5:f.w,r:f.r||8,warm:true,done:!!S.edit})})},
+  sx(d){workDo('Sarja poistettu',()=>cur().items[d.i].sets.splice(d.j,1))},
+  up(d){cur().items[d.i].sets.forEach(s=>{if(!s.done&&!s.warm)s.w=+d.w});sW();render()},
+  wset(d){const it=cur().items[d.i];S.cur=it.id;workDo('',()=>it.sets.push({...it.sets.at(-1),warm:false,done:!!S.edit}))},
+  wmv(d){workDo('',()=>swap(cur().items,+d.i,+d.d))},wdel(d){workDo('Liike poistettu treenistä',()=>cur().items.splice(d.i,1))},
+  wadd(){picker(k=>workDo('',()=>{const i=wItem(mkItem(k));if(S.edit)i.sets.forEach(s=>{s.done=true});cur().items.push(i);S.cur=i.id}))},
+  wswap(d){picker(k=>workDo('Liike vaihdettu',()=>{const o=cur().items[d.i],i=wItem({...o,ex:k,sets:o.sets.length});if(S.edit)i.sets.forEach(s=>{s.done=true});cur().items[d.i]=i;S.cur=i.id}))},
+  finish,save(){const W=S.active,id=uid();W.end=W.last||Date.now();const s=pack(W);if($('#upd')?.checked){const y=S.plan.programs.flatMap(p=>p.days).find(q=>q.id===W.dayId);W.items.forEach(i=>{const t=y.items.find(t=>t.ex===i.ex),c=i.sets.filter(x=>!x.warm).length;if(t&&c)t.sets=c});sP()}
+    S.sess[id]=s;put('s/'+id,s);S.active={on:false,rev:W.rev};put('active',S.active);S.wo=false;rEnd=0;$('#dlg').close();S.tab='h';S.mo=0;S.see=id;render();toast('Treeni tallennettu')},
+  drop(){const b=copy(S.active);S.active={on:false,rev:b.rev};put('active',S.active);S.wo=false;rEnd=0;render();toast('Treeni hylätty',()=>{b.rev=S.active.rev;S.active=b;S.wo=true;put('active',b)})},
+  edit(d){const s=copy(S.sess[d.k]);S.edit={...s,id:d.k,items:s.items.map(i=>({id:uid(),lo:8,hi:12,rest:90,...i,sets:i.sets.map(x=>({...x,done:true}))}))};S.open=null;S.cur='auto';render()},
+  saveEdit(){const W=S.edit,bad=W.items.some(i=>i.sets.some(s=>s.done&&(s.w==null||!s.r)));if(bad)return toast('Täytä paino ja toistot jokaiseen tehtyyn sarjaan');const s=pack(W);if(!s.items.length)return toast('Treenissä pitää olla vähintään yksi sarja');s.rev=S.sess[W.id]?.rev;S.sess[W.id]=s;put('s/'+W.id,s);S.edit=null;render();toast('Muutokset tallennettu')},
+  sdel(d){const s=S.sess[d.k];delete S.sess[d.k];gone.add(d.k);put('s/'+d.k,null);render();toast('Treeni poistettu',()=>{gone.delete(d.k);S.sess[d.k]=s;put('s/'+d.k,s)})},
+  see(d){S.see=S.see===d.k?null:d.k;render()},mo(d){S.mo=Math.min(0,S.mo+ +d.d);render()},
+  ex(d){S.ex=d.k||null;S.met='e';S.more=false;render()},met(d){S.met=d.k;render()},rng(d){S.rng=+d.k;render()},
+  goal(d){planDo('',()=>S.plan.goal=Math.min(14,Math.max(1,S.plan.goal+ +d.d)))},
+  newp(){$('#dlg').innerHTML=`<div class="stack"><div class="r sp"><h2>Vaihda treenijakoa</h2>${btn('close','Sulje')}</div><p class="dim">Treenihistoriasi säilyy.</p>${S.plan.programs.length>1?`<h3>Omat jaot</h3><div class="list">${S.plan.programs.map(q=>btn('useP',`<b>${esc(q.name)||'Nimetön jako'}</b>${q===prog()?'<span class="dim s">Käytössä</span>':CV}`,`data-k="${esc(q.id)}"`,'row')).join('')}</div>`:''}<h3>Aloita uusi</h3><div class="list">${tpls()}</div></div>`;$('#dlg').showModal()},
+  delp(){planDo('Jako poistettu',()=>{const p=prog();S.plan.programs=S.plan.programs.filter(q=>q!==p);S.plan.cur=S.plan.programs[0].id})},
+  dadd(){planDo('',()=>{const id=uid();prog().days.push({id,name:'Treeni '+(prog().days.length+1),items:[]});S.day=S.open=id})},
+  dmv(d){planDo('',()=>swap(prog().days,+d.i,+d.d))},ddel(d){planDo('Treenipäivä poistettu',()=>prog().days.splice(d.i,1))},
+  sets(d){planDo('',()=>{const t=prog().days[d.i].items[d.j];t.sets=Math.min(20,Math.max(1,t.sets+ +d.d))})},
+  imv(d){planDo('',()=>swap(prog().days[d.i].items,+d.j,+d.d))},idel(d){planDo('Liike poistettu ohjelmasta',()=>prog().days[d.i].items.splice(d.j,1))},
+  iadd(d){picker(k=>planDo('',()=>prog().days[d.i].items.push(mkItem(k))))},iswap(d){picker(k=>planDo('Liike vaihdettu',()=>prog().days[d.i].items[d.j].ex=k))},
+  pick(d){chosen(d.k)},newex(){const id='x'+uid(),name=$('#pq').value.trim().slice(0,80),m=$('#pm').value;S.plan.ex={...S.plan.ex,[id]:{name,m}};sP();chosen(id)},
+  close(){$('#dlg').close()},undo(){const u=undo;$('#toast').classList.remove('on');u?.();render()},rest30(){rEnd+=3e4;tick()},restx(){rEnd=0;tick()}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)A[b.dataset.a](b.dataset)});
+document.addEventListener('toggle',e=>{if(e.target.id==='mus')S.mus=e.target.open},true);
+let was=null;
+document.addEventListener('focusin',e=>{if(e.target.dataset.c==='sw'){was=num(e.target.value);e.target.select()}else if(e.target.dataset.c==='sr')e.target.select()});
+document.addEventListener('input',e=>{const t=e.target,d=t.dataset,v=t.value;if(t.id==='pq')return plist();
+  if(d.c==='sw'){cur().items[d.i].sets[d.j].w=num(v);sW()}if(d.c==='sr'){const q=num(v);cur().items[d.i].sets[d.j].r=q==null?null:Math.round(q);sW()}
+  if(d.c==='wnote'){cur().items[d.i].note=v.slice(0,500);sW()}if(d.c==='wname'){cur().name=v.slice(0,80);sW()}
+  if(d.c==='dname'){prog().days[d.i].name=v.slice(0,80);sP()}if(d.c==='pname'){prog().name=v.slice(0,80);sP()}});
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset,v=t.value,it=d.j!=null&&S.tab==='o'&&!S.wo&&!S.edit?prog().days[d.i]?.items[d.j]:null;
+  if(d.c==='sw'){const a=cur().items[d.i].sets,w=a[d.j].w;if(!a[d.j].warm)for(let j=+d.j+1;j<a.length;j++)if(!a[j].done&&!a[j].warm&&a[j].w===was){a[j].w=w;$(`#w-${d.i}-${j}`).value=t.value}was=w;sW()}
+  if(d.c==='wdate'&&v){const[y,m,q]=v.split('-').map(Number),W=S.edit,o=new Date(W.start),z=+new Date(y,m-1,q,o.getHours(),o.getMinutes());if(z<=Date.now()){W.end+=z-W.start;W.start=z}else{t.value=iso(W.start);toast('Päivä ei voi olla tulevaisuudessa')}}
+  if(d.c==='dname'||d.c==='pname')dirty=true;
+  if(it&&(d.c==='lo'||d.c==='hi')){const q=Math.round(num(v)||0);if(q>0)it[d.c]=Math.min(q,100);if(it.hi<it.lo)it[d.c==='lo'?'hi':'lo']=it[d.c];$('#lo-'+it.id).value=it.lo;$('#hi-'+it.id).value=it.hi;sP()}
+  if(it&&d.c==='re'){it.rest=+v;sP()}if(it&&d.c==='to'&&v!=='')planDo('Liike siirretty',()=>{prog().days[v].items.push(prog().days[d.i].items.splice(d.j,1)[0])})});
+/* --- esimerkkidata --- */
+function demo(){const p=mkProg(0),sess={},B={penkki:[70,.6],vino:[22,.25],pysty:[40,.3],vipu:[8,.1],pushdown:[25,.35],mave:[110,1.1],leuka:[0,0],kulmasoutu:[60,.5],facepull:[20,.25],hauis:[27.5,.2],kyykky:[85,1],rdl:[70,.8],prassi:[130,1.8],koukistus:[35,.4],pohjes:[60,.7]};let q=7;const R=()=>(q=q*16807%2147483647)/2147483647;let k=0;const now=new Date();
+  for(let d=182;d>0;d--){const t=new Date(now.getFullYear(),now.getMonth(),now.getDate()-d,17,30);if(![1,3,5].includes(t.getDay())||R()<.13)continue;const y=p.days[k++%3],wk=(182-d)/7;
+    sess['e'+d]={dayId:y.id,name:y.name,start:+t,end:+t+(52+R()*24)*6e4,rev:1,items:y.items.map(i=>{const[b,g]=B[i.ex],w=Math.round((b+g*wk*(1-wk/90))/2.5)*2.5,r=i.lo+Math.floor(R()*(i.hi-i.lo+1));return{ex:i.ex,lo:i.lo,hi:i.hi,rest:i.rest,note:'',sets:[...Array(i.sets)].map((_,j)=>({w,r:Math.max(i.lo-1,(b?r:6+Math.floor(wk/7))-(j>1?1:0)),warm:false}))}})}}
+  return{plan:{goal:3,ex:{},programs:[p],cur:p.id},active:null,sess}}
+/* --- käynnistys --- */
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({tab:S.tab,ex:S.ex,wo:S.wo,edit:S.edit,open:S.open,day:S.day,cur:S.cur,rEnd,demo:S.demo&&{plan:S.plan,active:S.active,sess:S.sess}}));
+const start=d=>{d=d||{};for(const k of['tab','ex','wo','edit','open','day','cur'])if(d[k])S[k]=d[k];rEnd=+d.rEnd||0;if(d.demo){S.demo=true;Object.assign(S,d.demo)}render();boot()};
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script></body></html>
