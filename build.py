@@ -5,7 +5,7 @@ s=re.sub(r'<link rel="stylesheet" href="https://fonts[^>]*>\n','',s)
 s=s.replace('initial-scale=1">','''initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <meta name="theme-color" content="#000000"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Nousu">
-<script>window.NOUSU_APP=true;navigator.serviceWorker?.register('sw.js');navigator.storage?.persist?.()</script>''',1)
+<script>window.NOUSU_APP=true;{const w=navigator.serviceWorker;if(w){const had=w.controller;w.addEventListener('controllerchange',()=>had&&dispatchEvent(new Event('nousu-update')));w.register('sw.js').then(r=>document.addEventListener('visibilitychange',()=>document.hidden||r.update().catch(()=>{})))}}navigator.storage?.persist?.()</script>''',1)
 s=s.replace('<style>\n','<style>\n@font-face{font-family:Archivo;src:url(archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}\nbody{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}\n',1)
 s=s.replace('<claude-share></claude-share>','')
 assert 'fonts.googleapis' not in s and 'NOUSU_APP=true' in s

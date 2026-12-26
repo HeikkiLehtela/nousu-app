@@ -19,4 +19,6 @@ python3 build.py
 
 Komento päivittää juuren tiedostot `index.html`, `sw.js` ja `manifest.webmanifest`, jotka GitHub Pages julkaisee.
 
+Testit (vaatii Playwrightin): `for t in treeni ohjelma esimerkki; do node tests/$t.js; done`
+
 Fontti: Archivo, SIL Open Font License (`archivo-LICENSE.txt`).

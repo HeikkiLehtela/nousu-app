@@ -1,0 +1,6 @@
+const {chromium}=require('playwright'),assert=require('assert');
+module.exports=async(name,f,o={})=>{const b=await chromium.launch(),x=await b.newContext({viewport:{width:o.w||390,height:800},hasTouch:true}),p=await x.newPage(),err=[];p.setDefaultTimeout(4000);p.on('pageerror',e=>err.push(e.message));let step='';
+const c=async(a,s='')=>{step=a+s;const[u,v]=s.split(' >> ');await p.locator(`[data-a=${a}]${u}:visible${v?' >> '+v:''}`).first().click()},t=q=>p.locator(q).first().innerText();
+const ok=(v,m)=>{assert(v,m);console.log('  ok',m)};
+const shot=async n=>{const w=await p.evaluate(()=>[document.querySelector('main').scrollWidth,innerWidth,document.querySelector('#dlg').scrollWidth,document.querySelector('#dlg').clientWidth]);assert(w[0]<=w[1]&&w[2]<=w[3]+1,'leveys '+n+w);await p.waitForTimeout(250);await p.screenshot({path:require('os').tmpdir()+'/nousu-'+n+'.png'})};
+try{if(o.init)await p.addInitScript(o.init);await p.goto('file://'+require('path').join(__dirname,'../src/index.html')+'');await f({p,x,c,t,ok,shot});assert.deepEqual(err,[]);console.log('PASS',name)}catch(e){console.log('FAIL',name,'@',step,e.message.slice(0,500),err);await p.screenshot({path:require('os').tmpdir()+'/nousu-fail-'+name+'.png'});process.exitCode=1}await b.close()};
